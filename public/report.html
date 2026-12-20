@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101827">
+    <title>CampusPulse report</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #101827;
+        color: #f5f7fb;
+      }
+
+      body {
+        box-sizing: border-box;
+        margin: 0 auto;
+        max-width: 720px;
+        min-height: 100vh;
+        padding: 32px 20px;
+      }
+
+      h1 { color: #65d8d0; }
+      .card {
+        background: #1b2638;
+        border: 1px solid #35445c;
+        border-radius: 20px;
+        padding: 24px;
+      }
+      .label { color: #b6c4d9; font-size: .9rem; }
+      .value { margin: 6px 0 20px; white-space: pre-wrap; }
+      #message { color: #b6c4d9; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="label">CAMPUSPULSE · LOST &amp; FOUND</p>
+      <h1 id="title">Loading report…</h1>
+      <p id="message" role="status">Connecting to Firebase.</p>
+      <section id="report" class="card" hidden>
+        <p class="label">Type · Category</p>
+        <p id="type-category" class="value"></p>
+        <p class="label">Campus location</p>
+        <p id="location" class="value"></p>
+        <p class="label">Description</p>
+        <p id="description" class="value"></p>
+        <p class="label">Date</p>
+        <p id="date" class="value"></p>
+        <p class="label">Status</p>
+        <p id="status" class="value"></p>
+      </section>
+    </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const projectId = params.get('projectId');
+      const apiKey = params.get('apiKey');
+      const title = document.querySelector('#title');
+      const message = document.querySelector('#message');
+      const report = document.querySelector('#report');
+
+      function fail(text) {
+        title.textContent = 'Report unavailable';
+        message.textContent = text;
+      }
+
+      function stringField(fields, name) {
+        return fields[name]?.stringValue ?? '';
+      }
+
+      async function loadReport() {
+        if (!id || !projectId || !apiKey) {
+          fail('This QR link is incomplete. Ask the person who shared it for a new one.');
+          return;
+        }
+
+        const endpoint = new URL(
+          `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/items/${encodeURIComponent(id)}`
+        );
+        endpoint.searchParams.set('key', apiKey);
+
+        try {
+          const response = await fetch(endpoint);
+          if (!response.ok) {
+            fail(`Report lookup failed (HTTP ${response.status}). Check the link and Firebase rules.`);
+            return;
+          }
+
+          const fields = (await response.json()).fields ?? {};
+          title.textContent = stringField(fields, 'name') || 'CampusPulse report';
+          document.querySelector('#type-category').textContent =
+            `${stringField(fields, 'type')} · ${stringField(fields, 'category')}`;
+          document.querySelector('#location').textContent =
+            stringField(fields, 'location');
+          document.querySelector('#description').textContent =
+            stringField(fields, 'description');
+          document.querySelector('#status').textContent =
+            stringField(fields, 'status');
+          const timestamp = fields.eventDate?.timestampValue;
+          document.querySelector('#date').textContent = timestamp
+            ? new Date(timestamp).toLocaleDateString()
+            : 'Not provided';
+          message.textContent =
+            'Public report details only. Contact and identifying details are not shown here.';
+          report.hidden = false;
+        } catch (error) {
+          if (error instanceof TypeError) {
+            fail('Could not connect. Check your internet connection and try again.');
+            return;
+          }
+          if (error instanceof SyntaxError) {
+            fail('Firebase returned report data that could not be read.');
+            return;
+          }
+          throw error;
+        }
+      }
+
+      loadReport();
+    </script>
+  </body>
+</html>

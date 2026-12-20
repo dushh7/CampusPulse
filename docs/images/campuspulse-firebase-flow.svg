@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620" role="img" aria-labelledby="title description">
+  <title id="title">CampusPulse Firebase data flow</title>
+  <desc id="description">Android users submit lost and found reports through CampusPulse. Firebase Authentication signs users in, Firestore stores public item details and private owner reports, Firebase Storage stores photos, and a public Hosting page displays safe report details from QR links.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#52708f"/>
+    </marker>
+    <style>
+      .title { font: 700 28px system-ui, sans-serif; fill: #10233f; }
+      .heading { font: 700 19px system-ui, sans-serif; fill: #10233f; }
+      .body { font: 15px system-ui, sans-serif; fill: #334860; }
+      .small { font: 13px system-ui, sans-serif; fill: #52677e; }
+      .line { fill: none; stroke: #52708f; stroke-width: 3; marker-end: url(#arrow); }
+      .card { fill: #fff; stroke: #cad7e5; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1080" height="620" rx="24" fill="#f3f7fb"/>
+  <text x="44" y="58" class="title">CampusPulse · report and QR data flow</text>
+  <text x="44" y="86" class="body">Public item details are separate from authenticated owner-only details.</text>
+
+  <rect x="44" y="224" width="210" height="136" rx="18" class="card"/>
+  <text x="68" y="264" class="heading">Campus user</text>
+  <text x="68" y="294" class="body">Sign in · report</text>
+  <text x="68" y="318" class="body">find matches · share QR</text>
+
+  <rect x="330" y="206" width="250" height="172" rx="18" fill="#e1f3f5" stroke="#88c9cd" stroke-width="2"/>
+  <text x="356" y="250" class="heading">CampusPulse app</text>
+  <text x="356" y="282" class="body">Android report forms</text>
+  <text x="356" y="307" class="body">My Reports · suggestions</text>
+  <text x="356" y="342" class="small">QR contains a public report URL</text>
+
+  <rect x="690" y="112" width="340" height="104" rx="18" class="card"/>
+  <text x="716" y="151" class="heading">Firebase Authentication</text>
+  <text x="716" y="181" class="body">Email/password · user UID</text>
+
+  <rect x="690" y="256" width="340" height="142" rx="18" class="card"/>
+  <text x="716" y="294" class="heading">Cloud Firestore</text>
+  <text x="716" y="324" class="body">items/{itemId} · safe public fields</text>
+  <text x="716" y="349" class="body">users/{uid}/item_reports/{itemId}</text>
+  <text x="716" y="374" class="small">Contact preference and identifying details</text>
+
+  <rect x="690" y="446" width="340" height="92" rx="18" class="card"/>
+  <text x="716" y="482" class="heading">Cloud Storage</text>
+  <text x="716" y="511" class="body">item-photos/{itemId}/photo</text>
+
+  <rect x="330" y="458" width="250" height="80" rx="18" fill="#fff5df" stroke="#e5c27b" stroke-width="2"/>
+  <text x="356" y="490" class="heading">Firebase Hosting</text>
+  <text x="356" y="516" class="small">Public page for QR report links</text>
+
+  <path d="M254 292H320" class="line"/>
+  <path d="M580 242C628 220 640 174 680 166" class="line"/>
+  <path d="M580 292H680" class="line"/>
+  <path d="M580 344C628 374 640 474 680 484" class="line"/>
+  <path d="M690 354C640 389 632 458 580 484" class="line"/>
+  <text x="601" y="430" class="small">QR link reads public fields</text>
+</svg>

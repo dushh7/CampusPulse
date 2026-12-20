@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validPublicItem(data) {
+      return data.keys().hasAll([
+            'type',
+            'name',
+            'category',
+            'description',
+            'eventDate',
+            'location',
+            'status',
+            'hasPhoto',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'type',
+            'name',
+            'category',
+            'description',
+            'eventDate',
+            'location',
+            'status',
+            'hasPhoto',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.type in ['lost', 'found']
+          && data.name is string
+          && data.name.size() >= 2
+          && data.name.size() <= 80
+          && data.category is string
+          && data.description is string
+          && data.description.size() <= 500
+          && data.eventDate is timestamp
+          && data.location is string
+          && data.location.size() <= 120
+          && data.status == 'open'
+          && data.hasPhoto is bool
+          && data.createdAt == request.time
+          && data.updatedAt == request.time;
+    }
+
+    function validPrivateReport(data, itemId) {
+      return data.keys().hasAll([
+            'type',
+            'name',
+            'category',
+            'description',
+            'eventDate',
+            'location',
+            'status',
+            'contactPreference',
+            'identifyingDetails',
+            'photoStoragePath',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'type',
+            'name',
+            'category',
+            'description',
+            'eventDate',
+            'location',
+            'status',
+            'contactPreference',
+            'identifyingDetails',
+            'photoStoragePath',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.type in ['lost', 'found']
+          && data.name is string
+          && data.name.size() >= 2
+          && data.name.size() <= 80
+          && data.category is string
+          && data.description is string
+          && data.description.size() <= 500
+          && data.eventDate is timestamp
+          && data.location is string
+          && data.location.size() <= 120
+          && data.status == 'open'
+          && data.contactPreference in [
+            'In-app messages only',
+            'University email'
+          ]
+          && (data.identifyingDetails == null
+            || (data.identifyingDetails is string
+              && data.identifyingDetails.size() <= 300))
+          && (data.photoStoragePath == null
+            || data.photoStoragePath == 'item-photos/' + itemId + '/photo')
+          && data.createdAt == request.time
+          && data.updatedAt == request.time;
+    }
+
+    function privateReportMatchesPublic(itemId) {
+      let privatePath = /databases/$(database)/documents/users/$(request.auth.uid)/item_reports/$(itemId);
+      return !exists(privatePath)
+          && existsAfter(privatePath)
+          && getAfter(privatePath).data.type == request.resource.data.type
+          && getAfter(privatePath).data.name == request.resource.data.name
+          && getAfter(privatePath).data.category == request.resource.data.category
+          && getAfter(privatePath).data.description == request.resource.data.description
+          && getAfter(privatePath).data.eventDate == request.resource.data.eventDate
+          && getAfter(privatePath).data.location == request.resource.data.location
+          && getAfter(privatePath).data.status == request.resource.data.status
+          && getAfter(privatePath).data.createdAt == request.resource.data.createdAt
+          && getAfter(privatePath).data.updatedAt == request.resource.data.updatedAt;
+    }
+
+    function publicItemMatchesPrivate(itemId) {
+      let publicPath = /databases/$(database)/documents/items/$(itemId);
+      return !exists(publicPath)
+          && existsAfter(publicPath)
+          && getAfter(publicPath).data.type == request.resource.data.type
+          && getAfter(publicPath).data.name == request.resource.data.name
+          && getAfter(publicPath).data.category == request.resource.data.category
+          && getAfter(publicPath).data.description == request.resource.data.description
+          && getAfter(publicPath).data.eventDate == request.resource.data.eventDate
+          && getAfter(publicPath).data.location == request.resource.data.location
+          && getAfter(publicPath).data.status == request.resource.data.status
+          && getAfter(publicPath).data.createdAt == request.resource.data.createdAt
+          && getAfter(publicPath).data.updatedAt == request.resource.data.updatedAt
+          && getAfter(publicPath).data.hasPhoto
+            == (request.resource.data.photoStoragePath != null);
+    }
+
+    match /items/{itemId} {
+      allow read: if true;
+      allow create: if signedIn()
+          && validPublicItem(request.resource.data)
+          && privateReportMatchesPublic(itemId);
+      allow update, delete: if false;
+    }
+
+    match /users/{userId}/item_reports/{itemId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+          && request.auth.uid == userId
+          && validPrivateReport(request.resource.data, itemId)
+          && publicItemMatchesPrivate(itemId);
+      allow update, delete: if false;
+    }
+  }
+}
