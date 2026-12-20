@@ -110,15 +110,12 @@ Replace `YOUR_ANDROID_DEVICE_ID` with an ID printed by `flutter devices`.
 To build a configured Android debug APK, pass the same Android defines:
 
 ```powershell
-const firebaseConfig = {
-  apiKey: "AIzaSyBybQtKcSFwi6se7NTo_eW9r8jU56l-UwY",
-  authDomain: "campuspulse-47c1c.firebaseapp.com",
-  projectId: "campuspulse-47c1c",
-  storageBucket: "campuspulse-47c1c.firebasestorage.app",
-  messagingSenderId: "384141384748",
-  appId: "1:384141384748:web:8ad1ca3a4d4ce36c91c589",
-  measurementId: "G-GZGT0HGH1G"
-};
+flutter run -d YOUR_ANDROID_DEVICE_ID `
+  --dart-define=FIREBASE_API_KEY=YOUR_ANDROID_API_KEY `
+  --dart-define=FIREBASE_APP_ID=YOUR_ANDROID_APP_ID `
+  --dart-define=FIREBASE_MESSAGING_SENDER_ID=YOUR_MESSAGING_SENDER_ID `
+  --dart-define=FIREBASE_PROJECT_ID=YOUR_PROJECT_ID `
+  --dart-define=FIREBASE_STORAGE_BUCKET=YOUR_STORAGE_BUCKET
 ```
 
 The defines are required on every `flutter run` or `flutter build` invocation;
